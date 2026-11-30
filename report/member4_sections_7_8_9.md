@@ -1,8 +1,9 @@
 # Report Draft - Member 4 (Sections 7, 8, 9)
 
-> Draft for the group report. Diagrams are written in Mermaid; paste them into
-> https://mermaid.live (or draw.io) and export as images for the Word/PDF report.
-> Screenshot placeholders are marked with **[Figure ...]**.
+> Draft for the group report. All figures are ready as PNG files in `report/figures/`
+> and can be inserted into the Word/PDF report as they are. The Mermaid source of the
+> two diagrams is kept below so they can be changed and exported again
+> (https://mermaid.live).
 
 ---
 
@@ -20,42 +21,47 @@
 ```mermaid
 flowchart LR
     C([Customer])
-    S([Cinema Staff])
-    subgraph Cinema Ticket System
+    subgraph SYS [Cinema Ticket System]
+        direction TB
         UC1((Search movies))
         UC2((View screening schedule))
-        UC3((View available seats))
         UC4((Buy ticket))
+        UC3((View available seats))
         UC5((Register as customer))
         UC6((View my tickets))
         UC7((Cancel ticket))
         UC8((View occupancy & revenue report))
     end
+    S([Cinema Staff])
     C --- UC1
     C --- UC2
     C --- UC3
     C --- UC4
     C --- UC6
     C --- UC7
-    S --- UC8
-    S --- UC2
+    UC2 --- S
+    UC8 --- S
     UC4 -. include .-> UC3
     UC4 -. extend .-> UC5
 ```
 
-**[Figure 7.1 - Use case diagram]**
+![Use case diagram](figures/fig7_1_use_case.png)
+
+**Figure 7.1 - Use case diagram**
 
 | Use case | Main flow | Alternative flows |
 |---|---|---|
 | Buy ticket | Customer enters e-mail → chooses a showtime → system lists free seats → customer picks a seat → system stores the ticket at the showtime price. | E-mail not found → register new customer. Seat already sold / not in hall / showtime unknown → error message, nothing is stored. |
-| Cancel ticket | Customer enters e-mail and ticket number → system deletes the ticket. | Ticket does not belong to that customer → nothing is deleted. |
+| Cancel ticket | Customer opens *My tickets* with their e-mail → presses *Cancel* on a ticket → system deletes the ticket. | Ticket does not belong to that customer → nothing is deleted. |
 | View occupancy report | Staff opens the report → system shows sold seats, capacity, occupancy % and revenue per screening. | - |
 
 ### 7.3 Class Diagram
 
 The application is organised in three layers: the **presentation layer**
-(`main.py`, console menu), the **data-access layer** (`repository.py`, all SQL) and
-the **connection layer** (`db.py`). The entity classes below mirror the database tables.
+(`web.py`, the Flask web interface, and `main.py`, a console menu), the
+**data-access layer** (`repository.py`, all SQL) and the **connection layer**
+(`db.py`). Both user interfaces call the same repository functions, so every rule is
+implemented only once. The entity classes below mirror the database tables.
 
 ```mermaid
 classDiagram
@@ -118,7 +124,9 @@ classDiagram
     class Repository {
         +list_movies(search)
         +list_showtimes(movie_id)
+        +get_showtime(showtime_id)
         +list_available_seats(showtime_id)
+        +list_seats_with_status(showtime_id)
         +find_customer_by_email(email)
         +add_customer(first, last, email, phone)
         +buy_ticket(customer_id, showtime_id, seat)
@@ -126,14 +134,25 @@ classDiagram
         +cancel_ticket(ticket_id, customer_id)
         +occupancy_report()
     }
+    class WebApp {
+        +index()
+        +showtime(showtime_id)
+        +buy(showtime_id)
+        +tickets()
+        +cancel()
+        +report()
+    }
     class ConsoleApp {
         +main()
     }
+    WebApp --> Repository : calls
     ConsoleApp --> Repository : calls
     Repository --> Database : uses
 ```
 
-**[Figure 7.2 - Class diagram]**
+![Class diagram](figures/fig7_2_class_diagram.png)
+
+**Figure 7.2 - Class diagram**
 
 ---
 
@@ -146,7 +165,8 @@ classDiagram
 | DBMS | MySQL 8.4 (InnoDB) |
 | Language | Python 3 |
 | Driver | `mysql-connector-python` (official Oracle driver) |
-| Interface | Console (text menu) |
+| Web framework | Flask 3 (web interface with a clickable seat map) |
+| Interface | Web pages in the browser; a console menu is also included |
 
 ### 8.2 Connecting to the Database
 
@@ -231,11 +251,46 @@ customer always pays the listed price.
 
 ### 8.5 Interface
 
-**[Figure 8.1 - Main menu]**
-**[Figure 8.2 - Screening schedule]**
-**[Figure 8.3 - Buying a ticket]**
-**[Figure 8.4 - Error when choosing an already sold seat]**
-**[Figure 8.5 - Occupancy & revenue report]**
+The user works with the system through a web interface built with Flask. It runs on
+the same computer (http://127.0.0.1:5000) and has four pages. Each page only calls
+functions of `repository.py`; no SQL is written in the web layer.
+
+| Page | What it does | Repository functions |
+|---|---|---|
+| Movies & showtimes (`/`) | Showtime cards with the number of free seats, movie list with search | `list_showtimes`, `list_movies` |
+| Seat map (`/showtime/<id>`) | Free and sold seats of one showtime; the customer picks a seat and buys it | `get_showtime`, `list_seats_with_status`, `find_customer_by_email`, `add_customer`, `buy_ticket` |
+| My tickets (`/tickets`) | Tickets of a customer, found by e-mail, with a *Cancel* button | `list_customer_tickets`, `cancel_ticket` |
+| Report (`/report`) | Sold seats, occupancy and revenue of every showtime | `occupancy_report` |
+
+![Movies and showtimes page](figures/fig8_1_showtimes.png)
+
+**Figure 8.1 - Movies & showtimes.** Free seats are counted from the database; the
+first screening of *The Lion King* is sold out.
+
+![Seat map](figures/fig8_2_seatmap.png)
+
+**Figure 8.2 - Seat map.** Sold seats are red and cannot be clicked; the chosen seat
+is yellow. An existing customer only enters their e-mail.
+
+![Ticket sold](figures/fig8_3_ticket_sold.png)
+
+**Figure 8.3 - Buying a ticket.** After the purchase the customer sees the new ticket
+on the *My tickets* page, where it can also be cancelled.
+
+![Already sold error](figures/fig8_4_already_sold.png)
+
+**Figure 8.4 - Error when choosing an already sold seat.** The request was sent for a
+seat that had just been sold; the `UNIQUE (showtime_id, seat_number)` constraint
+rejected it and nothing was stored.
+
+![Occupancy and revenue report](figures/fig8_5_report.png)
+
+**Figure 8.5 - Occupancy & revenue report.** The result of the occupancy query,
+shown live from the database.
+
+![Search for drama](figures/fig8_6_search.png)
+
+**Figure 8.6 - Searching movies by category** ("drama").
 
 ### 8.6 Testing
 
@@ -260,7 +315,8 @@ customer always pays the listed price.
 3. Oracle Corporation. *MySQL 8.4 Reference Manual*. https://dev.mysql.com/doc/refman/8.4/en/
 4. Oracle Corporation. *MySQL Connector/Python Developer Guide*. https://dev.mysql.com/doc/connector-python/en/
 5. Python Software Foundation. *Python 3 Documentation*. https://docs.python.org/3/
-6. OWASP Foundation. *SQL Injection Prevention Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
-7. Object Management Group. (2017). *Unified Modeling Language (UML) Specification, Version 2.5.1*. https://www.omg.org/spec/UML/2.5.1/
+6. Pallets Projects. *Flask Documentation (3.x)*. https://flask.palletsprojects.com/
+7. OWASP Foundation. *SQL Injection Prevention Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+8. Object Management Group. (2017). *Unified Modeling Language (UML) Specification, Version 2.5.1*. https://www.omg.org/spec/UML/2.5.1/
 
 > Add the course lecture notes and any sources used by the other members here.

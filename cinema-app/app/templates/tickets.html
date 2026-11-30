@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My tickets – Cinema Ticket System{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>My tickets</h1>
+  <p class="muted">Enter your e-mail to see and cancel your tickets.</p>
+</section>
+
+<form method="get" action="{{ url_for('tickets') }}" class="search search-wide">
+  <input type="email" name="email" value="{{ email }}" placeholder="you@example.com" aria-label="E-mail" required>
+  <button class="btn btn-small" type="submit">Show tickets</button>
+</form>
+
+{% if customer %}
+  <h2 class="section-title">{{ customer.first_name }} {{ customer.last_name }}</h2>
+  <div class="tickets">
+    {% for t in tickets %}
+    <article class="ticket">
+      <div class="ticket-main">
+        <p class="card-eyebrow">Ticket #{{ t.ticket_id }} · {{ t.start_time.strftime('%a %d %b · %H:%M') }}</p>
+        <h3>{{ t.title }}</h3>
+        <p>{{ t.hall_name }} · Seat <strong>{{ t.seat_number }}</strong> · {{ '%.2f'|format(t.price) }} TL</p>
+      </div>
+      <form method="post" action="{{ url_for('cancel') }}" class="ticket-stub">
+        <input type="hidden" name="email" value="{{ email }}">
+        <input type="hidden" name="ticket_id" value="{{ t.ticket_id }}">
+        <button class="btn btn-ghost" type="submit" onclick="return confirm('Cancel ticket #{{ t.ticket_id }}?')">Cancel</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="muted">No tickets yet. <a href="{{ url_for('index') }}">Pick a showtime</a>.</p>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>What’s on</h1>
+  <p class="muted">Pick a showtime, choose your seat on the map and get your ticket.</p>
+</section>
+
+<h2 class="section-title">Showtimes</h2>
+<div class="cards">
+  {% for s in showtimes %}
+  {% set colors = ['gold', 'coral', 'teal', 'violet', 'sky'] %}
+  <article class="card card-{{ colors[loop.index0 % 5] }}">
+    <p class="card-eyebrow">{{ s.start_time.strftime('%a %d %b · %H:%M') }}</p>
+    <h3>{{ s.title }}</h3>
+    <p class="muted">{{ s.hall_name }} · {{ '%.2f'|format(s.ticket_price) }} TL</p>
+    <p class="seats-left">
+      {% if s.available_seats > 0 %}{{ s.available_seats }} seats left{% else %}<span class="soldout">Sold out</span>{% endif %}
+    </p>
+    <a class="btn" href="{{ url_for('showtime', showtime_id=s.showtime_id) }}">Choose seats</a>
+  </article>
+  {% else %}
+  <p class="muted">No showtimes yet.</p>
+  {% endfor %}
+</div>
+
+<div class="row-between">
+  <h2 class="section-title">Movies</h2>
+  <form method="get" action="{{ url_for('index') }}" class="search">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search title or category" aria-label="Search movies">
+    <button class="btn btn-small" type="submit">Search</button>
+  </form>
+</div>
+<table class="table">
+  <thead><tr><th>Title</th><th>Category</th><th>Duration</th><th>Year</th></tr></thead>
+  <tbody>
+    {% for m in movies %}
+    <tr><td><strong>{{ m.title }}</strong></td><td><span class="pill">{{ m.category_name }}</span></td>
+        <td>{{ m.duration_minutes }} min</td><td>{{ m.release_year or '–' }}</td></tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">No movies found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

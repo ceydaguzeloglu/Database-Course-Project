@@ -241,7 +241,7 @@ customer always pays the listed price.
 
 | Test | Expected result | Result |
 |---|---|---|
-| Search movies by category "comedy" | Only comedy movies listed | Passed |
+| Search movies by category "drama" | Only drama movies listed | Passed |
 | Search with `' OR 1=1 --` | No rows (input treated as text) | Passed |
 | Buy a free seat | Ticket stored, seat disappears from free list | Passed |
 | Buy the same seat again | "already sold" error, nothing stored | Passed |

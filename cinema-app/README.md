@@ -15,7 +15,24 @@ check free seats, buy and cancel tickets, and view an occupancy/revenue report.
 | `app/main.py` | Console menu |
 | `app/web.py`, `app/templates/`, `app/static/` | Web interface (Flask) |
 
-## Setup (Windows, MySQL 8.0.16+)
+## Quick start on a new Windows PC
+
+1. Install the tools once (skip what is already installed), then run **MySQL Configurator**
+   from the Start menu and set a root password:
+   ```
+   winget install Python.Python.3.12
+   winget install Git.Git
+   winget install Oracle.MySQL
+   ```
+2. Get the project: `git clone https://github.com/ceydaguzeloglu/Database-Course-Project.git`
+3. In `cinema-app`, double-click **`setup.bat`** and type the MySQL root password.
+   It builds the database from all SQL scripts, installs the Python packages and writes `.env`.
+4. Double-click **`start.bat`**: the app starts and the browser opens http://127.0.0.1:5000.
+   Keep that window open; close it to stop the app.
+
+Running `setup.bat` again rebuilds the database with the original sample data (it asks first).
+
+## Manual setup (Windows, MySQL 8.0.16+)
 
 1. Build the database. From the repository root run the scripts **in this order**
    (enter your MySQL root password when asked):

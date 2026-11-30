@@ -1,6 +1,6 @@
 # Cinema Ticket System - Application (Member 4)
 
-A Python console application that connects to the group's MySQL database
+A Python application with a web interface and a console menu that connects to the group's MySQL database
 (`CinemaTicketSystem`) and lets a user browse movies, see the screening schedule,
 check free seats, buy and cancel tickets, and view an occupancy/revenue report.
 
@@ -9,9 +9,11 @@ check free seats, buy and cancel tickets, and view an occupancy/revenue report.
 | Path | Purpose |
 |---|---|
 | `sql/00_core_sample_data.sql` | Sample rows for `Category`, `Movie`, `Customer` (needed by `02_sample_data.sql`) |
+| `sql/03_extra_showtimes.sql` | Optional: more showtimes and ticket sales for a realistic demo |
 | `app/db.py` | MySQL connection (settings from `.env`), commit/rollback helper |
 | `app/repository.py` | Every SQL statement the app runs (parameterised queries) |
 | `app/main.py` | Console menu |
+| `app/web.py`, `app/templates/`, `app/static/` | Web interface (Flask) |
 
 ## Setup (Windows, MySQL 8.0.16+)
 
@@ -23,7 +25,11 @@ check free seats, buy and cancel tickets, and view an occupancy/revenue report.
    mysql -u root -p < cinema-app/sql/00_core_sample_data.sql
    mysql -u root -p < cinema-db-backend/01_database_implementation.sql
    mysql -u root -p < cinema-db-backend/02_sample_data.sql
+   mysql -u root -p < cinema-app/sql/03_extra_showtimes.sql
    ```
+
+   `03_extra_showtimes.sql` is optional: it adds showtimes for the other movies and some
+   ticket sales (one screening is sold out) so the seat maps and the report look realistic.
 
    To start over, first run `mysql -u root -p -e "DROP DATABASE CinemaTicketSystem;"`.
 
@@ -38,11 +44,32 @@ check free seats, buy and cancel tickets, and view an occupancy/revenue report.
 
 4. Run the application (inside `cinema-app`):
 
+   **Web interface** – then open http://127.0.0.1:5000 in a browser:
+
+   ```
+   .venv\Scripts\python -m app.web
+   ```
+
+   **Console menu:**
+
    ```
    .venv\Scripts\python -m app.main
    ```
 
-## Menu
+## Web interface
+
+| Page | What it does |
+|---|---|
+| Movies & showtimes (`/`) | Showtime cards with free-seat counts, movie list with search |
+| Showtime (`/showtime/<id>`) | Clickable seat map (free / sold / your choice) and booking form; new customers are registered on the fly |
+| My tickets (`/tickets`) | A customer's tickets by e-mail, with cancel |
+| Report (`/report`) | Totals plus occupancy bar and revenue per showtime |
+
+`app/web.py` only handles pages and forms; all SQL still lives in `app/repository.py`,
+so the web and console interfaces share the same queries and the same safety checks.
+Templates are in `app/templates/`, styles in `app/static/style.css`.
+
+## Console menu
 
 ```
  1. List / search movies

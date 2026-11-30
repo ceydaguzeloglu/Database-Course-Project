@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ show.title }} – Cinema Ticket System{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← All showtimes</a>
+<section class="hero">
+  <p class="card-eyebrow">{{ show.hall_name }} · {{ show.start_time.strftime('%A %d %B %Y · %H:%M') }}</p>
+  <h1>{{ show.title }}</h1>
+  <p class="muted">{{ '%.2f'|format(show.ticket_price) }} TL per seat · {{ free }} of {{ total }} seats free</p>
+</section>
+
+<form method="post" action="{{ url_for('buy', showtime_id=show.showtime_id) }}" class="booking">
+  <div class="seatmap-wrap">
+    <div class="screen">SCREEN</div>
+    <fieldset class="seatmap">
+      <legend class="sr-only">Choose a seat</legend>
+      {% for row, seats in rows.items() %}
+      <div class="seat-row">
+        <span class="row-label">{{ row }}</span>
+        {% for seat in seats %}
+          {% if seat.sold %}
+            <span class="seat sold" title="Seat {{ seat.seat_number }} – sold">{{ seat.seat_number }}</span>
+          {% else %}
+            <input type="radio" name="seat" id="seat-{{ seat.seat_number }}" value="{{ seat.seat_number }}" class="seat-input">
+            <label for="seat-{{ seat.seat_number }}" class="seat free" title="Seat {{ seat.seat_number }} – free">{{ seat.seat_number }}</label>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </fieldset>
+    <div class="legend">
+      <span><i class="dot dot-free"></i> Free</span>
+      <span><i class="dot dot-selected"></i> Your choice</span>
+      <span><i class="dot dot-sold"></i> Sold</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Your details</h2>
+    <label>E-mail <input type="email" name="email" required placeholder="you@example.com"></label>
+    <p class="hint">Already a customer? Your e-mail is enough. New here? Also fill in your name.</p>
+    <div class="two">
+      <label>First name <input type="text" name="first_name"></label>
+      <label>Last name <input type="text" name="last_name"></label>
+    </div>
+    <label>Phone (optional) <input type="tel" name="phone"></label>
+    <button class="btn btn-big" type="submit" {% if free == 0 %}disabled{% endif %}>
+      {% if free == 0 %}Sold out{% else %}Buy ticket · {{ '%.2f'|format(show.ticket_price) }} TL{% endif %}
+    </button>
+  </div>
+</form>
+{% endblock %}

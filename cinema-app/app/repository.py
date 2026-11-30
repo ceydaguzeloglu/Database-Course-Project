@@ -78,6 +78,25 @@ def list_available_seats(showtime_id):
         return [row["seat_number"] for row in cur.fetchall()]
 
 
+def list_seats_with_status(showtime_id):
+    """Every seat of the showtime's hall, with sold = 1 if a ticket exists for it."""
+    sql = """
+        SELECT s.seat_number,
+               EXISTS (
+                   SELECT 1 FROM Ticket AS t
+                   WHERE t.showtime_id = sh.showtime_id
+                     AND t.seat_number = s.seat_number
+               ) AS sold
+        FROM Showtime AS sh
+        JOIN Seat AS s ON s.hall_id = sh.hall_id
+        WHERE sh.showtime_id = %s
+        ORDER BY s.seat_number
+    """
+    with transaction() as cur:
+        cur.execute(sql, (showtime_id,))
+        return cur.fetchall()
+
+
 # ---------- Customers ------------------------------------------------------
 
 def find_customer_by_email(email):

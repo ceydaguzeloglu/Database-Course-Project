@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Report – Cinema Ticket System{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Occupancy &amp; revenue</h1>
+  <p class="muted">Live from the database: sold seats, capacity and revenue for every showtime.</p>
+</section>
+
+<div class="stats">
+  <div class="stat stat-gold"><p class="stat-num">{{ rows|length }}</p><p>showtimes</p></div>
+  <div class="stat stat-teal"><p class="stat-num">{{ total_sold }}</p><p>tickets sold</p></div>
+  <div class="stat stat-coral"><p class="stat-num">{{ '%.2f'|format(total_revenue) }} TL</p><p>total revenue</p></div>
+</div>
+
+<table class="table">
+  <thead><tr><th>Showtime</th><th>Movie</th><th>Hall</th><th>Start</th><th>Sold</th><th class="w-occ">Occupancy</th><th class="num">Revenue</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    {% set pct = (r.occupancy_pct or 0)|float %}
+    <tr>
+      <td>#{{ r.showtime_id }}</td>
+      <td><strong>{{ r.title }}</strong></td>
+      <td>{{ r.hall_name }}</td>
+      <td>{{ r.start_time.strftime('%d.%m %H:%M') }}</td>
+      <td>{{ r.sold_seats }} / {{ r.total_seats }}</td>
+      <td>
+        <div class="bar" role="img" aria-label="{{ '%.2f'|format(pct) }} percent full"><span style="width: {{ pct }}%"></span></div>
+        <small>{{ '%.2f'|format(pct) }}%</small>
+      </td>
+      <td class="num">{{ '%.2f'|format(r.revenue or 0) }} TL</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

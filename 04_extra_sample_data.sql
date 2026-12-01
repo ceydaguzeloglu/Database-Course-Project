@@ -2,7 +2,6 @@ USE CinemaTicketSystem;
 
 START TRANSACTION;
 
--- 1) Yeni filmler (kategori adı mevcut olanlardan biri olmalı)
 INSERT INTO Movie (category_id, title, duration_minutes, release_year)
 SELECT c.category_id, v.title, v.duration_minutes, v.release_year
 FROM (
@@ -14,14 +13,12 @@ FROM (
 ) AS v
 JOIN Category AS c ON c.category_name = v.category_name;
 
--- 2) Yeni müşteriler
 INSERT INTO Customer (first_name, last_name, email, phone) VALUES
     ('Elif',  'Arslan', 'elif.arslan@example.com',  '05550000005'),
     ('Burak', 'Celik',  'burak.celik@example.com',  '05550000006'),
     ('Deniz', 'Aydin',  'deniz.aydin@example.com',  '05550000007'),
     ('Selin', 'Sahin',  'selin.sahin@example.com',  '05550000008');
 
--- 3) Yeni seanslar (salon ve film adıyla aranır, tarihler mevcut seanslarla çakışmaz)
 INSERT INTO Showtime (movie_id, hall_id, start_time, ticket_price)
 SELECT m.movie_id, h.hall_id, v.start_time, v.ticket_price
 FROM (
@@ -37,7 +34,6 @@ FROM (
 JOIN Movie AS m ON m.title = v.title
 JOIN Hall  AS h ON h.hall_name = v.hall_name;
 
--- 4) Biletler (fiyat ve salon seanstan otomatik gelir)
 INSERT INTO Ticket (customer_id, showtime_id, hall_id, seat_number, price)
 SELECT c.customer_id, sh.showtime_id, sh.hall_id, v.seat_number, sh.ticket_price
 FROM (
